@@ -48,15 +48,26 @@ flowchart LR
 
 **Aislamiento:** el HoneyPot es *dual-homed* con `net.ipv4.ip_forward = 0`; la DMZ no se enruta hacia la red interna. Prueba incluida: Kali llega al honeypot, pero un `ping` al SIEM tiene **100 % de pérdida**.
 
-<p align="center"><img src="docs/images/00-arquitectura/01_diagrama_red.png" width="720" alt="Diagrama de red"></p>
+![01 diagrama red](docs/images/00-arquitectura/01_diagrama_red.png)
 
 <details>
 <summary>📷 Evidencias de red y aislamiento</summary>
 
-| | |
-|---|---|
-| <img src="docs/images/00-arquitectura/03_netplan_honeypot_ipforward0.png" width="360"> `ip_forward = 0` | <img src="docs/images/00-arquitectura/08_aislamiento_kali_no_alcanza_siem.png" width="360"> Kali alcanza al honeypot, no al SIEM |
-| <img src="docs/images/00-arquitectura/06_netplan_siem.png" width="360"> Netplan del SIEM | <img src="docs/images/00-arquitectura/07_tres_vms_virtualbox.png" width="360"> Las 3 VMs en VirtualBox |
+**`ip_forward = 0` en el HoneyPot**
+
+![netplan honeypot ipforward0](docs/images/00-arquitectura/03_netplan_honeypot_ipforward0.png)
+
+**Kali alcanza al honeypot, pero no al SIEM**
+
+![aislamiento](docs/images/00-arquitectura/08_aislamiento_kali_no_alcanza_siem.png)
+
+**Netplan del SIEM**
+
+![netplan siem](docs/images/00-arquitectura/06_netplan_siem.png)
+
+**Las 3 VMs en VirtualBox**
+
+![tres vms](docs/images/00-arquitectura/07_tres_vms_virtualbox.png)
 
 </details>
 
@@ -113,11 +124,10 @@ Cowrie emula una shell Linux (`svr04`, Debian) distinta del sistema real (Ubuntu
 | 100103 | 12 | Comando ejecutado por el atacante |
 | 100104 | 12 | Fuerza bruta: 8 fallos en 60 s desde la misma IP |
 
-<p align="center">
-<img src="docs/images/01-ssh-cowrie/03_crunch_hydra.png" width="48%">
-<img src="docs/images/01-ssh-cowrie/04_sesion_ssh_shell_emulada.png" width="48%">
-</p>
-<p align="center"><img src="docs/images/01-ssh-cowrie/08_alertas_nivel12_100103.png" width="80%"></p>
+![03 crunch hydra](docs/images/01-ssh-cowrie/03_crunch_hydra.png)
+
+![04 sesion ssh shell emulada](docs/images/01-ssh-cowrie/04_sesion_ssh_shell_emulada.png)
+![08 alertas nivel12 100103](docs/images/01-ssh-cowrie/08_alertas_nivel12_100103.png)
 
 ### 2 · Login web señuelo + inyección SQL
 `web_trap.py` simula un panel de administración sin base de datos. Clasifica cada POST (`webtrap.sqli` o `webtrap.login_attempt`, siempre `401`) y cada ruta inexistente (`webtrap.not_found`, `404`).
@@ -129,14 +139,12 @@ Cowrie emula una shell Linux (`svr04`, Debian) distinta del sistema real (Ubuntu
 | 100202 | 12 | Inyección SQL detectada |
 | 100203 | 10 | Enumeración: ≥ 10 peticiones en 30 s desde una IP |
 
-<p align="center">
-<img src="docs/images/02-web-sqli/07_login_senuelo.png" width="48%">
-<img src="docs/images/02-web-sqli/15_alertas_100202_sqli.png" width="48%">
-</p>
-<p align="center">
-<img src="docs/images/02-web-sqli/16_detalle_100202.png" width="48%">
-<img src="docs/images/02-web-sqli/17_alertas_100203_enumeracion.png" width="48%">
-</p>
+![07 login senuelo](docs/images/02-web-sqli/07_login_senuelo.png)
+
+![15 alertas 100202 sqli](docs/images/02-web-sqli/15_alertas_100202_sqli.png)
+![16 detalle 100202](docs/images/02-web-sqli/16_detalle_100202.png)
+
+![17 alertas 100203 enumeracion](docs/images/02-web-sqli/17_alertas_100203_enumeracion.png)
 
 El decodificador JSON extrae el *payload* (`123' ORDER BY 1693-- Grzl`), el `User-Agent` (`sqlmap/1.10.2#stable`, `Fuzz Faster U Fool`), la IP de origen y la respuesta `401`/`404`.
 
@@ -148,10 +156,9 @@ Cualquier petición a cualquier ruta se registra (IP, método, ruta, `Authorizat
 | 100300 | 5 | Cualquier petición/sondeo al puerto 8080 |
 | 100301 | 12 | Uso del honeytoken `Bearer Token4p1**` (MITRE T1078) |
 
-<p align="center">
-<img src="docs/images/03-honeytoken-api/04_script_api_trap.png" width="55%">
-<img src="docs/images/03-honeytoken-api/11_wazuh_regla_100301.png" width="42%">
-</p>
+![04 script api trap](docs/images/03-honeytoken-api/04_script_api_trap.png)
+
+![11 wazuh regla 100301](docs/images/03-honeytoken-api/11_wazuh_regla_100301.png)
 
 ### 4 · SpamTrap (SMTP señuelo)
 Servidor SMTP del dominio ficticio `acme-corp.local`. Marca `possible_relay=true` cuando ni remitente ni destinatario pertenecen a ese dominio.
@@ -166,9 +173,7 @@ Servidor SMTP del dominio ficticio `acme-corp.local`. Marca `possible_relay=true
 
 **Dos problemas reales que se resolvieron** (y por qué se documentan): `handle_HELO` no actualizaba `session.host_name`, así que `MAIL FROM`/`RCPT TO` fallaban con `503 Error: send HELO first`; y `netcat` no sirve para probar `DATA` porque envía LF y SMTP exige CRLF, por lo que se pasó a `swaks`.
 
-<p align="center">
-<img src="docs/images/04-spamtrap-smtp/06_prueba_desde_kali_y_log.png" width="85%">
-</p>
+![06 prueba desde kali y log](docs/images/04-spamtrap-smtp/06_prueba_desde_kali_y_log.png)
 
 ### 5 · Honeypot IoT (Telnet)
 Cowrie atiende Telnet en 2223 (redirigido desde el 23) con credenciales por defecto típicas de cámaras y routers (`admin/admin`, `admin/1234`, `root/12345`, `root/xc3511`), distintas a las del caso SSH para poder separar ataques. Cada regla lleva `<protocol>telnet</protocol>` para no cruzarse con el caso 1.
@@ -182,11 +187,10 @@ Cowrie atiende Telnet en 2223 (redirigido desde el 23) con credenciales por defe
 | 100304 | 14 | Descarga/ejecución (`wget`, `curl`, `tftp`, `chmod`, `busybox`) |
 | 100305 | 12 | Fuerza bruta: 8 fallos en 60 s |
 
-<p align="center">
-<img src="docs/images/05-iot-telnet/07_hydra_telnet.png" width="48%">
-<img src="docs/images/05-iot-telnet/14_resumen_alertas_por_regla.png" width="48%">
-</p>
-<p align="center"><img src="docs/images/05-iot-telnet/11_wget_chmod_alerta_100304.png" width="85%"></p>
+![07 hydra telnet](docs/images/05-iot-telnet/07_hydra_telnet.png)
+
+![14 resumen alertas por regla](docs/images/05-iot-telnet/14_resumen_alertas_por_regla.png)
+![11 wget chmod alerta 100304](docs/images/05-iot-telnet/11_wget_chmod_alerta_100304.png)
 
 > 📂 Todas las capturas (scripts, reglas, paneles, UML de cada caso) están en [`docs/images/`](docs/images/).
 
@@ -224,8 +228,6 @@ Se usaron Google Gemini y Claude como asistentes técnicos para consultar sintax
 ## 👥 Autores
 
 - Piero Sebastian León Del Villar
-- Sebastian Vicente Solís Morales
-- Matías Pajuelo Guevara
 - Rodrigo Raúl Quicaño Alcántara
 
 Curso de Ciberseguridad · Universidad de Lima · Lima, Perú · 2026
