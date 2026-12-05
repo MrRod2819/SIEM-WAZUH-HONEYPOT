@@ -1,0 +1,23 @@
+<!-- /var/ossec/etc/ossec.conf del agente Wazuh en el HoneyPot: bloques <localfile> añadidos -->
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/web_honeypot.json</location>
+</localfile>
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/honeytoken_api.json</location>
+</localfile>
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/home/cowrie/cowrie/var/log/cowrie/cowrie.json</location>
+</localfile>
+
+<!-- El informe no muestra el bloque del SpamTrap. Si lo ingieres, ajusta la ruta al usuario
+     que ejecuta el script (LOG_DIR = ~/smtp_trap/logs):
+<localfile>
+  <log_format>json</log_format>
+  <location>/home/proyecto/smtp_trap/logs/smtp_trap.json</location>
+</localfile>
+-->

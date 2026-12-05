@@ -1,0 +1,35 @@
+<!-- Caso 4: SpamTrap SMTP (aiosmtpd) -->
+<group name="honeypot,smtptrap,">
+  <rule id="100110" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">^smtptrap</field>
+    <description>SMTP Trap: evento base</description>
+  </rule>
+  <rule id="100111" level="5">
+    <if_sid>100110</if_sid>
+    <field name="eventid">smtptrap.helo</field>
+    <description>SMTP Trap: conexion/HELO recibido de $(src_ip)</description>
+  </rule>
+  <rule id="100112" level="7">
+    <if_sid>100110</if_sid>
+    <field name="eventid">smtptrap.mail_from</field>
+    <description>SMTP Trap: intento de envio desde $(mail_from)</description>
+  </rule>
+  <rule id="100113" level="7">
+    <if_sid>100110</if_sid>
+    <field name="eventid">smtptrap.rcpt_to</field>
+    <description>SMTP Trap: destinatario registrado $(rcpt_to)</description>
+  </rule>
+  <rule id="100114" level="12">
+    <if_sid>100113</if_sid>
+    <field name="possible_relay">true</field>
+    <description>SMTP Trap: posible intento de relay de correo detectado desde $(src_ip)</description>
+  </rule>
+  <!-- RECONSTRUIDA a partir de la Tabla 5.4 del informe (nivel 10, evento smtptrap.message):
+       la captura de la Fig. 5.45 se corta antes de esta regla. Verificar contra el original. -->
+  <rule id="100115" level="10">
+    <if_sid>100110</if_sid>
+    <field name="eventid">smtptrap.message</field>
+    <description>SMTP Trap: mensaje recibido con asunto $(subject)</description>
+  </rule>
+</group>

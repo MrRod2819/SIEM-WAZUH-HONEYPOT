@@ -1,0 +1,18 @@
+<!-- Caso 3: API señuelo con honeytoken (Flask, puerto 8080).
+     OJO: en el informe estos IDs (100300/100301) coinciden con los del caso 5 (IoT).
+     Ver "Problemas conocidos" en el README antes de desplegar ambos juntos. -->
+<group name="honeypot,honeyapi,">
+  <rule id="100300" level="5">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">^honeyapi\.request$</field>
+    <description>Honeytoken API: Escaneo o interaccion desde $(src_ip) hacia la ruta $(path)</description>
+  </rule>
+  <rule id="100301" level="12">
+    <if_sid>100300</if_sid>
+    <field name="token_used">Bearer Token4p1**</field>
+    <description>Honeytoken COMPROMETIDO: Uso de clave API filtrada desde $(src_ip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+</group>

@@ -205,7 +205,7 @@ Los resultados salen de pruebas desde **una estación conocida y con escenarios 
 - **`wget` + `chmod +x`** se **detectaron**, pero la descarga no se completó dentro de Cowrie (error de resolución de nombres en el entorno emulado). Se prueba la detección del *intento*, no una descarga exitosa.
 - **SpamTrap:** se valida el registro y la señal de relay, no el reenvío efectivo de correo a terceros.
 - **IDs de reglas duplicados:** las reglas del caso 3 (honeytoken) y del caso 5 (IoT) usan **100300 y 100301** en ambos. Antes de desplegarlos juntos, renumera uno de los grupos (p. ej. honeytoken → 100400/100401) y actualiza el campo `rule.id` en los filtros del dashboard.
-- **Scripts reconstruidos:** `smtp_trap.py` y las primeras líneas de `api_trap.py` se transcribieron de capturas; los bloques marcados `RECONSTRUIDO`/`NOTA` deben contrastarse con los originales de la VM.
+- **`web_trap.py`:** la lista `sqli_patterns` se transcribió de una captura que se corta en `"drop"`; contrástala con tu archivo original. La regla `100115` del SpamTrap también se reconstruyó a partir de la Tabla 5.4 del informe.
 
 ## 🛡️ Riesgos y endurecimiento recomendado
 

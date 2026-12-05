@@ -1,0 +1,35 @@
+<!-- Caso 5: honeypot IoT (Cowrie Telnet 23 -> 2223).
+     Cada regla incluye <protocol>telnet</protocol> para no cruzarse con el caso 1 (SSH). -->
+<group name="honeypot,iot,telnet,">
+  <rule id="100300" level="3">
+    <if_sid>100100</if_sid>
+    <field name="eventid">cowrie.session.connect</field>
+    <protocol>telnet</protocol>
+    <description>IoT: conexion Telnet desde $(src_ip)</description>
+  </rule>
+  <rule id="100301" level="7">
+    <if_sid>100101</if_sid>
+    <protocol>telnet</protocol>
+    <description>IoT: login Telnet fallido de $(src_ip)</description>
+  </rule>
+  <rule id="100302" level="12">
+    <if_sid>100102</if_sid>
+    <protocol>telnet</protocol>
+    <description>IoT: login Telnet con credenciales por defecto de $(src_ip)</description>
+  </rule>
+  <rule id="100303" level="12">
+    <if_sid>100103</if_sid>
+    <protocol>telnet</protocol>
+    <description>IoT: comando por Telnet: $(input)</description>
+  </rule>
+  <rule id="100304" level="14">
+    <if_sid>100303</if_sid>
+    <field name="input" type="pcre2">(?i)(wget|curl|tftp|ftpget|chmod|busybox)</field>
+    <description>IoT: comando de descarga o ejecucion: $(input)</description>
+  </rule>
+  <rule id="100305" level="12" frequency="8" timeframe="60">
+    <if_matched_sid>100301</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>IoT: posible fuerza bruta telnet desde $(src_ip)</description>
+  </rule>
+</group>

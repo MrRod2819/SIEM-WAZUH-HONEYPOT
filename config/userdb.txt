@@ -1,0 +1,8 @@
+# /home/cowrie/cowrie/etc/userdb.txt  -> formato usuario:x:contraseña
+# Caso 1 (SSH):
+root:x:toor123
+# Caso 5 (IoT, credenciales por defecto típicas de cámaras/routers):
+admin:x:admin
+admin:x:1234
+root:x:12345
+root:x:xc3511
